@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Agent System Flow</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .subtitle {
+            margin-top: 10px;
+            opacity: 0.9;
+            font-size: 1.2em;
+        }
+        
+        .flow-container {
+            padding: 40px;
+            background: #f8f9fa;
+        }
+        
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            align-items: center;
+        }
+        
+        .flow-row {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .node {
+            padding: 20px 30px;
+            border-radius: 15px;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+            min-width: 140px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .node:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+        }
+        
+        .start-node {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            font-size: 1.2em;
+        }
+        
+        .router-node {
+            background: linear-gradient(45deg, #FF9800, #F57C00);
+            font-size: 1.1em;
+            position: relative;
+        }
+        
+        .agent-node {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+            min-width: 160px;
+        }
+        
+        .search-agent { background: linear-gradient(45deg, #9C27B0, #7B1FA2); }
+        .policy-agent { background: linear-gradient(45deg, #3F51B5, #303F9F); }
+        .complaint-agent { background: linear-gradient(45deg, #F44336, #D32F2F); }
+        .booking-agent { background: linear-gradient(45deg, #009688, #00796B); }
+        .closer-agent { background: linear-gradient(45deg, #795548, #5D4037); }
+        
+        .end-node {
+            background: linear-gradient(45deg, #607D8B, #455A64);
+            font-size: 1.2em;
+        }
+        
+        .arrow {
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 20px solid #666;
+            margin: 0 10px;
+        }
+        
+        .arrow-right {
+            width: 0;
+            height: 0;
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            border-left: 20px solid #666;
+            margin: 0 15px;
+        }
+        
+        .decision-diamond {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #FF5722, #E64A19);
+            transform: rotate(45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .decision-text {
+            transform: rotate(-45deg);
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.2;
+        }
+        
+        .routing-paths {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .path-group {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .legend {
+            margin-top: 40px;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .legend h3 {
+            color: #333;
+            margin-top: 0;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        
+        .legend-text {
+            font-size: 0.95em;
+            color: #555;
+        }
+        
+        .flow-description {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            line-height: 1.6;
+        }
+        
+        .metrics-section {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .metric-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .metric-description {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .version-comparison {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .version-card {
+            padding: 30px;
+            border-radius: 15px;
+            color: white;
+        }
+        
+        .v0-card {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        }
+        
+        .v1-card {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+        }
+        
+        .version-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .version-features {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .version-features li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .version-features li:last-child {
+            border-bottom: none;
+        }
+        
+        @media (max-width: 768px) {
+            .flow-row {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .version-comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+        
+        .pulsate {
+            animation: pulsate 2s infinite;
+        }
+        
+        @keyframes pulsate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .flow-line {
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 100px;
+            margin: 0 20px;
+            border-radius: 2px;
+        }
+        
+        .conditional-flow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .branch-container {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .branch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .branch-label {
+            background: #ff9800;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Multi-Agent System Architecture</h1>
+            <div class="subtitle">LangGraph Implementation with Router & Specialized Agents</div>
+        </div>
+        
+        <div class="flow-container">
+            <div class="flow-diagram">
+                <!-- Start -->
+                <div class="flow-row">
+                    <div class="node start-node pulsate">
+                        🚀 USER INPUT<br>
+                        <small>(Agent J Message)</small>
+                    </div>
+                </div>
+                
+                <div class="arrow"></div>
+                
+                <!-- Router -->
+                <div class="flow-row">
+                    <div class="node router-node">
+                        🎯 ROUTER AGENT<br>
+                        <small>Analyzes & Routes</small>
+                    </div>
+                </div>
+                
+                <div class="arrow"></div>
+                
+                <!-- Decision Diamond -->
+                <div class="decision-diamond">
+                    <div class="decision-text">ROUTE<br>DECISION</div>
+                </div>
+                
+                <!-- Agent Branches -->
+                <div class="conditional-flow">
+                    <div class="branch-container">
+                        <div class="branch">
+                            <div class="branch-label">Flight Queries</div>
+                            <div class="node agent-node search-agent">
+                                🔍 SEARCH AGENT<br>
+                                <small>Flight Search & Availability</small>
+                            </div>
+                        </div>
+                        
+                        <div class="branch">
+                            <div class="branch-label">Policy Questions</div>
+                            <div class="node agent-node policy-agent">
+                                📋 POLICY AGENT<br>
+                                <small>Rules & Baggage</small>
+                            </div>
+                        </div>
+                        
+                        <div class="branch">
+                            <div class="branch-label">Issues & Problems</div>
+                            <div class="node agent-node complaint-agent">
+                                ⚠️ COMPLAINT AGENT<br>
+                                <small>Complaints & Issues</small>
+                            </div>
+                        </div>
+                        
+                        <div class="branch">
+                            <div class="branch-label">Booking Changes</div>
+                            <div class="node agent-node booking-agent">
+                                📝 BOOKING AGENT<br>
+                                <small>Modifications & Details</small>
+                            </div>
+                        </div>
+                        
+                        <div class="branch">
+                            <div class="branch-label">Conversation End</div>
+                            <div class="node agent-node closer-agent">
+                                👋 CLOSER AGENT<br>
+                                <small>End Conversations</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="arrow"></div>
+                
+                <!-- Continue/End Decision -->
+                <div class="decision-diamond">
+                    <div class="decision-text">CONTINUE<br>OR END?</div>
+                </div>
+                
+                <div class="flow-row">
+                    <div class="flow-line"></div>
+                    <div class="node end-node">
+                        ✅ CONVERSATION END<br>
+                        <small>&lt;END_CALL&gt;</small>
+                    </div>
+                    <div class="flow-line"></div>
+                </div>
+            </div>
+            
+            <!-- Legend -->
+            <div class="legend">
+                <h3>🎨 Agent Responsibilities & Tools</h3>
+                <div class="legend-grid">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(45deg, #9C27B0, #7B1FA2);"></div>
+                        <div class="legend-text">
+                            <strong>Search Agent:</strong> Handles flight searches, availability queries
+                            <br><small>Tools: search_flights, check_availability</small>
+                        </div>
+                    </div>
+                    
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(45deg, #3F51B5, #303F9F);"></div>
+                        <div class="legend-text">
+                            <strong>Policy Agent:</strong> Company policies, baggage rules, refund policies
+                            <br><small>Tools: get_policy, check_baggage_rules</small>
+                        </div>
+                    </div>
+                    
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(45deg, #F44336, #D32F2F);"></div>
+                        <div class="legend-text">
+                            <strong>Complaint Agent:</strong> Handles complaints, damaged luggage, issues
+                            <br><small>Tools: file_complaint, check_complaint_status</small>
+                        </div>
+                    </div>
+                    
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(45deg, #009688, #00796B);"></div>
+                        <div class="legend-text">
+                            <strong>Booking Agent:</strong> Booking modifications, passenger details
+                            <br><small>Tools: modify_booking, get_booking_details</small>
+                        </div>
+                    </div>
+                    
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(45deg, #795548, #5D4037);"></div>
+                        <div class="legend-text">
+                            <strong>Closer Agent:</strong> Professionally ends conversations
+                            <br><small>Must use: &lt;END_CALL&gt; tag</small>
+                        </div>
+                    </div>
+                    
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(45deg, #FF9800, #F57C00);"></div>
+                        <div class="legend-text">
+                            <strong>Router Agent:</strong> Analyzes input and routes to appropriate agent
+                            <br><small>Uses: Language detection, keyword analysis, context</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Flow Description -->
+            <div class="flow-description">
+                <h3>🔄 System Flow Description</h3>
+                <p><strong>1. Input Processing:</strong> User message (Agent J) enters the system with language detection and context analysis.</p>
+                <p><strong>2. Router Analysis:</strong> Router Agent analyzes the message using NLP to determine primary intent and appropriate specialist agent.</p>
+                <p><strong>3. Agent Execution:</strong> Selected specialist agent processes the request using domain-specific knowledge and tools.</p>
+                <p><strong>4. Response Generation:</strong> Agent generates response in user's language with appropriate tool calls (max 1 per turn).</p>
+                <p><strong>5. Flow Control:</strong> System decides whether to continue conversation or end based on completion signals.</p>
+                <p><strong>6. Logging & Metrics:</strong> All interactions logged for analysis including routing accuracy, latency, and adherence metrics.</p>
+            </div>
+            
+            <!-- Metrics Section -->
+            <div class="metrics-section">
+                <div class="metric-card">
+                    <div class="metric-title">Routing Accuracy</div>
+                    <div class="metric-description">Percentage of correctly routed messages to appropriate specialist agents</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">Flow Adherence</div>
+                    <div class="metric-description">Adherence to proper conversation flow and agent handoffs</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">Tool Call Correctness</div>
+                    <div class="metric-description">Proper tool usage with max 1 call per turn constraint</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">Language Matching</div>
+                    <div class="metric-description">Agents respond in same language as user input</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">Agent Specialization</div>
+                    <div class="metric-description">How well agents stick to their exclusive domain responsibilities</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">Conversation Efficiency</div>
+                    <div class="metric-description">Average turns required to reach satisfactory resolution</div>
+                </div>
+            </div>
+            
+            <!-- Version Comparison -->
+            <div class="version-comparison">
+                <div class="version-card v0-card">
+                    <div class="version-title">❌ v0 (Flawed System)</div>
+                    <ul class="version-features">
+                        <li>Overlapping agent responsibilities</li>
+                        <li>Router defaults to SearchAgent</li>
+                        <li>Ignores language matching</li>
+                        <li>Multiple tool calls allowed</li>
+                        <li>Assumes missing information</li>
+                        <li>Premature conversation endings</li>
+                        <li>Routing conflicts and confusion</li>
+                    </ul>
+                </div>
+                
+                <div class="version-card v1-card">
+                    <div class="version-title">✅ v1 (Improved System)</div>
+                    <ul class="version-features">
+                        <li>Exclusive agent responsibilities</li>
+                        <li>Smart routing based on intent</li>
+                        <li>Language matching enforced</li>
+                        <li>Single tool call constraint</li>
+                        <li>Clarification over assumptions</li>
+                        <li>Proper conversation flow</li>
+                        <li>Clear specialization boundaries</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
